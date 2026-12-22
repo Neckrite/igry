@@ -1,4 +1,4 @@
-const C = 'igry3-64ae803032', F = ["./","art/card-lasso.webp","art/card-obzhory.webp","art/icon-lasso.png","art/icon-obzhory.png","art/ob-abc.webp","art/ob-back.webp","art/ob-cards.webp","art/ob-critters.webp","art/ob-dino.webp","art/ob-extra.webp","art/ob-food.webp","art/ob-glyphs.webp","art/ob-pet.webp","art/ob-sea.webp","art/ob-space.webp","art/ob-sweet.webp","art/ob-ui.webp","art/ob-w56.webp","art/ob-w57.webp","art/ob-w67.webp","art/ob-w68.webp","art/ob-w78.webp","boot.js","common.css","fonts/rubik.woff","fonts/slab.woff","index.html","index.js","lasso.en.webmanifest","lasso.html","lasso.js","lasso.webmanifest","licenses.txt","music/lasso.js","music/obzhory.js","obzhory.en.webmanifest","obzhory.html","obzhory.js","obzhory.webmanifest","privacy-en.html","privacy.html"];
+const C = 'igry3-a3f563cf005c', F = {"./":"83d911770afe","art/card-lasso.webp":"cdbcc3116ad7","art/card-obzhory.webp":"d6c3d8a0cbfa","art/icon-lasso.png":"a51d1b6f7c0b","art/icon-obzhory.png":"a9fe0a53de5a","art/ob-abc.webp":"74cdfdecf32d","art/ob-back.webp":"7cffe0038de7","art/ob-cards.webp":"fb22788cbb13","art/ob-critters.webp":"bcdb22a9b803","art/ob-dino.webp":"69307345e675","art/ob-extra.webp":"e94ddbc0de0e","art/ob-food.webp":"bfb005eed394","art/ob-glyphs.webp":"982a8bee651c","art/ob-pet.webp":"f4051838a276","art/ob-sea.webp":"0c5bf9a8d90e","art/ob-space.webp":"61b0c4e78829","art/ob-sweet.webp":"d3d302ce764d","art/ob-ui.webp":"327a77f4c5b8","art/ob-w56.webp":"4fad25a0b306","art/ob-w57.webp":"ee6c0aedd7f4","art/ob-w67.webp":"13a119c2713f","art/ob-w68.webp":"251b29bb9773","art/ob-w78.webp":"95c079f6a741","boot.js":"ed902fa67562","common.css":"be3e4e7bd501","fonts/rubik.woff":"a4bc743c59cf","fonts/slab.woff":"374e57ab1f0f","index.html":"83d911770afe","index.js":"b6b61b2402af","lasso.en.webmanifest":"6456faa41f79","lasso.html":"99f2192f5ea4","lasso.js":"54ff9c91ff31","lasso.webmanifest":"4a2b978ddbb6","licenses.txt":"04634ae1a7ab","music/lasso.js":"27c1bf556de9","music/obzhory.js":"2b7204945c1b","obzhory.en.webmanifest":"66797345fe29","obzhory.html":"8fe80c3896ad","obzhory.js":"e7162a789898","obzhory.webmanifest":"ffe52cb3cbc2","privacy-en.html":"8661869d8c14","privacy.html":"342c2aea0c6b"};
 // Игра всегда открывается из последней версии, скачанной целиком. Новая докачивается рядом, по файлу, с того же места после обрыва,
 // и включается только полной; тогда страницы получают 'fresh' и сами перезапускаются в меню
 const has = async (n, u) => !!await (await caches.open(n)).match(u), names = async () => (await caches.keys()).filter(n => /^igry[0-9]?-/.test(n) && n !== C).reverse();
@@ -7,10 +7,17 @@ const whole = async n => await has(n, 'ready') || /^igry-(70a8|40f1)/.test(n) ||
 let ready, busy;
 const isReady = async () => ready ||= await has(C, 'ready');
 const pick = async () => { if (await isReady()) return C; for (const n of await names()) if (await whole(n)) return n; };
+const sum = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
+// файл берём из любой прошлой копии, если он не менялся (в том числе из недокачанной), и только иначе из сети
+const take = async u => {
+  for (const n of await names()) { const r = await (await caches.open(n)).match(u); if (!r) continue; const b = await r.arrayBuffer(); if (await sum(b) === F[u]) return [b, r]; }
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 45000);
+  try { const r = await fetch(u, { cache: 'reload', signal: stop.signal }), b = await r.arrayBuffer(); if (r.ok && await sum(b) === F[u]) return [b, r]; throw new Error(u); } finally { clearTimeout(t); }
+};
 const fill = () => busy ||= (async () => {
-  if (await isReady()) return; const c = await caches.open(C), q = [...F];
-  await Promise.all([1, 2].map(async () => { for (let u; u = q.shift();) if (!await c.match(u)) { const r = await fetch(u, { cache: 'reload' }); if (!r.ok) throw new Error(u); await c.put(u, r); } }));
-  await c.put('ready', new Response('1')); ready = true; for (const n of await names()) await caches.delete(n);
+  if (await isReady()) return; const c = await caches.open(C), q = Object.keys(F); let miss = 0;
+  await Promise.all([1, 2].map(async () => { for (let u; u = q.shift();) if (!await c.match(u)) try { const [b, r] = await take(u); await c.put(u, new Response(b, { headers: { 'Content-Type': r.headers.get('Content-Type') || '' } })); } catch { miss++; } }));
+  if (miss) return; await c.put('ready', new Response('1')); ready = true; for (const n of await names()) await caches.delete(n);
   for (const w of await clients.matchAll({ type: 'window' })) w.postMessage('fresh');
 })().catch(() => { }).finally(() => { busy = null; });
 addEventListener('install', () => { skipWaiting(); });
