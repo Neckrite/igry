@@ -1,6 +1,6 @@
 if (location.protocol !== 'file:' && navigator.serviceWorker) {
   let had = !!navigator.serviceWorker.controller; const sw = navigator.serviceWorker, look = () => sw.getRegistration().then(r => r?.update()).catch(() => { });
-  sw.register('sw.js').then(look, () => { }); sw.addEventListener('controllerchange', () => { if (had) location.reload(); had = true; });
+  const fill = () => sw.ready.then(r => r.active.postMessage('fill')); sw.register('sw.js').then(look, () => { }); fill(); sw.addEventListener('controllerchange', () => { fill(); if (had) location.reload(); had = true; });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
 }
 document.getElementById('how').hidden = !(/iPhone|iPad|Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || navigator.standalone === true;
