@@ -1,0 +1,19 @@
+{
+ "id": "./lasso.html",
+ "name": "Лассо",
+ "short_name": "Лассо",
+ "lang": "ru",
+ "start_url": "./lasso.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#e9eefa",
+ "theme_color": "#e9eefa",
+ "icons": [
+  {
+   "src": "art/icon-lasso.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

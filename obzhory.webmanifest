@@ -1,0 +1,19 @@
+{
+ "id": "./obzhory.html",
+ "name": "Обжоры",
+ "short_name": "Обжоры",
+ "lang": "ru",
+ "start_url": "./obzhory.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#2f7f7a",
+ "theme_color": "#2f7f7a",
+ "icons": [
+  {
+   "src": "art/icon-obzhory.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
