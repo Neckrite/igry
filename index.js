@@ -1,4 +1,8 @@
-if (location.protocol === 'https:' && navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => { });
+if (location.protocol !== 'file:' && navigator.serviceWorker) {
+  let had = !!navigator.serviceWorker.controller; const sw = navigator.serviceWorker, look = () => sw.getRegistration().then(r => r?.update()).catch(() => { });
+  sw.register('sw.js').then(look, () => { }); sw.addEventListener('controllerchange', () => { if (had) location.reload(); had = true; });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+}
 document.getElementById('how').hidden = !(/iPhone|iPad|Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || navigator.standalone === true;
 // тот же выбор языка, что в lang.js
 if ((navigator.languages?.length ? navigator.languages : [navigator.language || '']).map(l => /^(ru|be|kk)\b/i.test(l) ? 'ru' : /^en\b/i.test(l) ? 'en' : '').find(Boolean) !== 'ru') { document.documentElement.lang = 'en'; document.title = 'Two games'; for (const e of document.querySelectorAll('[data-en]')) e.textContent = e.dataset.en; document.querySelector('footer a').href = 'privacy-en.html'; }
