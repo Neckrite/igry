@@ -5,4 +5,4 @@ if (location.protocol !== 'file:' && navigator.serviceWorker) {
 }
 document.getElementById('how').hidden = !(/iPhone|iPad|Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || navigator.standalone === true;
 // тот же выбор языка, что в lang.js
-if ((navigator.languages?.length ? navigator.languages : [navigator.language || '']).map(l => /^(ru|be|kk)\b/i.test(l) ? 'ru' : /^en\b/i.test(l) ? 'en' : '').find(Boolean) !== 'ru') { document.documentElement.lang = 'en'; document.title = 'Two games'; for (const e of document.querySelectorAll('[data-en]')) e.textContent = e.dataset.en; for (const a of document.querySelectorAll('footer a')) a.href = a.href.replace('.html', '-en.html'); }
+if ((navigator.languages?.length ? navigator.languages : [navigator.language || '']).map(l => /^(ru|be|kk)\b/i.test(l) ? 'ru' : /^en\b/i.test(l) ? 'en' : '').find(Boolean) !== 'ru') { document.documentElement.lang = 'en'; document.title = 'Three games'; for (const e of document.querySelectorAll('[data-en]')) e.textContent = e.dataset.en; for (const a of document.querySelectorAll('footer a')) a.href = a.href.replace('.html', '-en.html'); }

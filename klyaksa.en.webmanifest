@@ -1,0 +1,19 @@
+{
+ "id": "./klyaksa.html",
+ "name": "Splotch",
+ "short_name": "Splotch",
+ "lang": "en",
+ "start_url": "./klyaksa.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0f1a5c",
+ "theme_color": "#0f1a5c",
+ "icons": [
+  {
+   "src": "art/icon-klyaksa.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
